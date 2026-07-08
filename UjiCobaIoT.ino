@@ -5,10 +5,14 @@
            Peringatan akan dimunculkan melalui Serial Monitor.
 */
 
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
 // ================= PENGATURAN PIN =================
 #define MQ2_PIN A0        // Pin analog untuk sensor MQ2 (Gas mudah terbakar/Metana)
 #define MQ135_PIN A1      // Pin analog untuk sensor MQ135 (Amonia, H2S, kualitas udara)
-#define MQ6_PIN A3        // Pin analog untuk sensor MQ6 (LPG, Butana, Propana) - DIUBAH KE A3
+#define MQ6_PIN A2        // Pin analog untuk sensor MQ6 (LPG, Butana, Propana) - DIUBAH KE A3
+#define DHT_22 A3
 
 // ================= AMBANG BATAS (THRESHOLD) =================
 // CARA KALIBRASI (Tuning): 
@@ -20,6 +24,7 @@
 const int THRESHOLD_MQ2 = 600;      // Batas bahaya gas mudah terbakar (Dinaikkan sementara)
 const int THRESHOLD_MQ135 = 600;    // Batas bahaya udara kotor (Amonia/H2S dll)
 const int THRESHOLD_MQ6 = 600;      // Batas bahaya gas LPG/Propana
+LiquidCrystal_I2C lcd(0x27, 16, 2); 
 
 void setup() {
   // Memulai komunikasi dengan komputer agar bisa melihat Serial Monitor
@@ -29,10 +34,16 @@ void setup() {
   pinMode(MQ2_PIN, INPUT);
   pinMode(MQ135_PIN, INPUT);
   pinMode(MQ6_PIN, INPUT);
+  pinMode(DHT_22, INPUT);
   
   Serial.println("Sistem SIGAP (Mode MQ2, MQ135 & MQ6) Memulai...");
   Serial.println("Memanaskan Sensor MQ (Tunggu 3 detik agar stabil)...");
   delay(3000); // Jeda awal 
+
+  lcd.init();         // Initialize the LCD screen
+  lcd.backlight();    // Turn on the blue/green background light
+  
+  lcd.setCursor(0, 0);       // Move cursor to column 0, row 0 (top line)
 }
 
 void loop() {
@@ -40,6 +51,7 @@ void loop() {
   int nilaiMQ2 = analogRead(MQ2_PIN);
   int nilaiMQ135 = analogRead(MQ135_PIN);
   int nilaiMQ6 = analogRead(MQ6_PIN);
+  int nilaiDHT22 = analogRead(DHT_22);
 
   // 2. Menampilkan data ke Serial Monitor agar bisa diamati
   Serial.print("MQ2 (Metana): "); 
@@ -50,6 +62,15 @@ void loop() {
   Serial.print(" | ");
   Serial.print("MQ6 (LPG): "); 
   Serial.print(nilaiMQ6);
+  Serial.print(" | ");
+  Serial.print("DHT22 (Kelembapan): ");
+  Serial.println(nilaiDHT22);
+  
+  lcd.print("MQ2: ");
+  lcd.print(nilaiMQ2);
+  delay(2000);
+  lcd.clear();
+  delay(2000);
 
   // 3. LOGIKA EVALUASI (OR) UNTUK STATUS KESELAMATAN
   // Akan bernilai True (Benar) jika sensor melewati batas threshold yang ditentukan
