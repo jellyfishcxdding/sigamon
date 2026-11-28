@@ -1,5 +1,5 @@
-# sigamon
-sigamon is a multisensor device to detect some anomalies in factory environtment basically using OR logic gate for 4 input
-this device goal is to make sure we've created some safe environtment for factory worker since theres some death cases caused by some toxic gass 
-This project will use arduino and esp32
+# Sigamon
+Sigamon is a multisensor device to detect anomalies in factory environtments by using OR logic gates for 4 inputs,
+this device's goal is to make sure we've created a safe environment for factory workers since there has been multitudes of recorded cases of factory-related diseases and even deaths caused by toxic gas
 
+This project is being implemented by using Arduino and ESP32
